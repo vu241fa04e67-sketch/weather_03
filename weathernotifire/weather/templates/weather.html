@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins', sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            padding:20px;
+        }
+
+        .main-container{
+            width:100%;
+            max-width:500px;
+        }
+
+        .top-nav{
+            display:flex;
+            justify-content:flex-end;
+            align-items:center;
+            margin-bottom:15px;
+            color:white;
+            gap:15px;
+        }
+
+        .top-nav a{
+            text-decoration:none;
+            color:white;
+            font-weight:500;
+            transition:0.3s;
+        }
+
+        .top-nav a:hover{
+            color:#ffd166;
+        }
+
+        .logout-btn{
+            background:none;
+            border:none;
+            color:white;
+            cursor:pointer;
+            font-size:15px;
+        }
+
+        .weather-card{
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+            border-radius:25px;
+            padding:35px;
+            box-shadow:0 8px 32px rgba(0,0,0,0.2);
+            color:white;
+            text-align:center;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn{
+            from{
+                opacity:0;
+                transform:translateY(20px);
+            }
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        .weather-card h1{
+            font-size:2.2rem;
+            margin-bottom:25px;
+            font-weight:700;
+        }
+
+        .search-box{
+            display:flex;
+            gap:10px;
+            margin-bottom:30px;
+        }
+
+        .search-box input{
+            flex:1;
+            padding:14px 18px;
+            border:none;
+            outline:none;
+            border-radius:12px;
+            font-size:16px;
+            background:rgba(255,255,255,0.2);
+            color:white;
+        }
+
+        .search-box input::placeholder{
+            color:#e0e0e0;
+        }
+
+        .search-box button{
+            padding:14px 20px;
+            border:none;
+            border-radius:12px;
+            background:#ffd166;
+            color:#333;
+            font-weight:600;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        .search-box button:hover{
+            transform:scale(1.05);
+            background:#ffbf3f;
+        }
+
+        .weather-info{
+            margin-top:20px;
+        }
+
+        .weather-icon{
+            font-size:70px;
+            margin-bottom:10px;
+        }
+
+        .city{
+            font-size:2rem;
+            font-weight:600;
+        }
+
+        .temp{
+            font-size:4rem;
+            font-weight:700;
+            margin:10px 0;
+        }
+
+        .condition{
+            font-size:1.2rem;
+            text-transform:capitalize;
+            color:#f1f1f1;
+            margin-bottom:25px;
+        }
+
+        .extra-info{
+            display:flex;
+            justify-content:space-around;
+            margin-top:20px;
+            gap:15px;
+        }
+
+        .info-box{
+            background:rgba(255,255,255,0.15);
+            padding:15px;
+            border-radius:15px;
+            width:100%;
+        }
+
+        .info-box h3{
+            font-size:14px;
+            color:#ddd;
+            margin-bottom:5px;
+        }
+
+        .info-box p{
+            font-size:18px;
+            font-weight:600;
+        }
+
+        .error{
+            margin-top:20px;
+            color:#ffb3b3;
+            font-weight:500;
+        }
+
+        @media(max-width:600px){
+
+            .weather-card{
+                padding:25px;
+            }
+
+            .search-box{
+                flex-direction:column;
+            }
+
+            .search-box button{
+                width:100%;
+            }
+
+            .temp{
+                font-size:3rem;
+            }
+
+            .extra-info{
+                flex-direction:column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <!-- Navigation -->
+    <div class="top-nav">
+        {% if user.is_authenticated %}
+            <span>👋 Welcome, {{ user.username }}</span>
+
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'signup' %}">Register</a>
+        {% endif %}
+    </div>
+
+    <!-- Weather Card -->
+    <div class="weather-card">
+
+        <h1>🌦 Weather Notifier</h1>
+
+        <form class="search-box" method="get">
+            <input type="text" name="city" placeholder="Enter city name..." required>
+            <button type="submit">Search</button>
+        </form>
+
+        {% if weather_data %}
+
+        <div class="weather-info">
+
+            <div class="weather-icon">☀️</div>
+
+            <div class="city">
+                {{ weather_data.city }}
+            </div>
+
+            <div class="temp">
+                {{ weather_data.temperature }}°C
+            </div>
+
+            <div class="condition">
+                {{ weather_data.condition }}
+            </div>
+
+            <!-- Extra Weather Information -->
+            <div class="extra-info">
+
+                <div class="info-box">
+                    <h3>Humidity</h3>
+                    <p>{{ weather_data.humidity }}%</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>Wind Speed</h3>
+                    <p>{{ weather_data.wind_speed }} km/h</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>Feels Like</h3>
+                    <p>{{ weather_data.feels_like }}°C</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% elif city %}
+
+            <p class="error">
+                ❌ Could not find weather for "{{ city }}"
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

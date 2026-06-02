@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Weather Notifier</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins', sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            overflow:hidden;
+            position:relative;
+        }
+
+        /* Background Circles */
+        body::before{
+            content:'';
+            position:absolute;
+            width:300px;
+            height:300px;
+            background:rgba(255,255,255,0.1);
+            border-radius:50%;
+            top:-100px;
+            left:-100px;
+        }
+
+        body::after{
+            content:'';
+            position:absolute;
+            width:250px;
+            height:250px;
+            background:rgba(255,255,255,0.08);
+            border-radius:50%;
+            bottom:-80px;
+            right:-80px;
+        }
+
+        .login-container{
+            width:100%;
+            max-width:420px;
+            padding:20px;
+            z-index:10;
+        }
+
+        .login-card{
+            background:rgba(255,255,255,0.15);
+            backdrop-filter:blur(15px);
+            border-radius:25px;
+            padding:40px 35px;
+            box-shadow:0 8px 32px rgba(0,0,0,0.2);
+            animation:fadeIn 1s ease;
+            color:white;
+        }
+
+        @keyframes fadeIn{
+            from{
+                opacity:0;
+                transform:translateY(20px);
+            }
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        .logo{
+            text-align:center;
+            font-size:60px;
+            margin-bottom:10px;
+        }
+
+        h2{
+            text-align:center;
+            margin-bottom:8px;
+            font-size:2rem;
+            font-weight:700;
+        }
+
+        .subtitle{
+            text-align:center;
+            color:#e0e0e0;
+            margin-bottom:30px;
+            font-size:14px;
+        }
+
+        form{
+            display:flex;
+            flex-direction:column;
+            gap:20px;
+        }
+
+        /* Django form styling */
+        form p{
+            display:flex;
+            flex-direction:column;
+        }
+
+        label{
+            margin-bottom:8px;
+            font-size:15px;
+            font-weight:500;
+        }
+
+        input{
+            padding:14px 16px;
+            border:none;
+            outline:none;
+            border-radius:12px;
+            background:rgba(255,255,255,0.2);
+            color:white;
+            font-size:15px;
+            transition:0.3s;
+        }
+
+        input::placeholder{
+            color:#ddd;
+        }
+
+        input:focus{
+            background:rgba(255,255,255,0.28);
+            transform:scale(1.02);
+        }
+
+        .login-btn{
+            margin-top:10px;
+            padding:14px;
+            border:none;
+            border-radius:12px;
+            background:#ffd166;
+            color:#333;
+            font-size:16px;
+            font-weight:600;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        .login-btn:hover{
+            background:#ffbf3f;
+            transform:translateY(-2px);
+        }
+
+        .bottom-text{
+            text-align:center;
+            margin-top:25px;
+            color:#f1f1f1;
+        }
+
+        .bottom-text a{
+            color:#ffd166;
+            text-decoration:none;
+            font-weight:600;
+        }
+
+        .bottom-text a:hover{
+            text-decoration:underline;
+        }
+
+        .weather-animation{
+            text-align:center;
+            font-size:18px;
+            margin-bottom:15px;
+            animation:float 3s ease-in-out infinite;
+        }
+
+        @keyframes float{
+            0%{
+                transform:translateY(0px);
+            }
+            50%{
+                transform:translateY(-8px);
+            }
+            100%{
+                transform:translateY(0px);
+            }
+        }
+
+        @media(max-width:500px){
+
+            .login-card{
+                padding:30px 25px;
+            }
+
+            h2{
+                font-size:1.8rem;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="login-card">
+
+            <div class="logo">🌦</div>
+
+            <h2>Welcome Back</h2>
+
+            <p class="subtitle">
+                Login to access your Weather Dashboard
+            </p>
+
+            <div class="weather-animation">
+                ☁️ ☀️ 🌧️
+            </div>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="login-btn">
+                    Login
+                </button>
+
+            </form>
+
+            <div class="bottom-text">
+                Don't have an account?
+                <a href="{% url 'signup' %}">
+                    Sign Up
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
